@@ -1,0 +1,125 @@
+services:
+
+  # --- Management ---
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    ports:
+      - "9000:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    restart: unless-stopped
+
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: nginx-proxy-manager
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81"
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+    restart: unless-stopped
+
+  # --- Services ---
+
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea
+    ports:
+      - "3000:3000"
+      - "222:22"
+    volumes:
+      - gitea_data:/data
+    restart: unless-stopped
+    environment:
+      - GITEA__server__DOMAIN=git.yourdomain.ltd  
+      - GITEA__server__SSH_DOMAIN=git.yourdomain.ltd
+      - GITEA__server_SSH_PORT=222
+      - GITEA__server__ROOT_URL=git.https://yourdomain.ltd/
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    ports:
+      - "8080:8080"
+    volumes:
+      - searxng_data:/etc/searxng
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    restart: unless-stopped
+    environment:
+      - SEARXNG_BASE_URL=https://search.yourdomain.ltd/
+
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: filebrowser
+    ports:
+      - "8081:80"
+    volumes:
+      - /mnt/hdd:/srv
+      - /opt/filebrowser/filebrowser.db:/database/filebrowser.db
+    restart: unless-stopped
+
+  cyberchef:
+    image: ghcr.io/gchq/cyberchef:latest
+    container_name: cyberchef
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+
+  kiwix:
+    image: ghcr.io/kiwix/kiwix-serve:latest
+    container_name: kiwix
+    restart: unless-stopped
+    command: ["*.zim"]
+    volumes:
+      - /mnt/hdd/library:/data:ro
+    ports:
+      - "8084:8080"
+
+  authelia:                                                                                                                         
+    image: authelia/authelia:4.39                                                                                                   
+    container_name: authelia                                                                                                        
+    restart: unless-stopped                                                                                                         
+    volumes:                                                                                                                        
+      - ./authelia:/config                                                                                                          
+    environment:                                                                                                                    
+      TZ: Europe/Berlin                                                                                                             
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /config/secrets/jwt                                              
+      AUTHELIA_SESSION_SECRET_FILE: /config/secrets/session                                                                         
+      AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /config/secrets/storage
+
+  # --- Monitoring ---
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3002:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - /opt/stacks/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    restart: unless-stopped
+
+volumes:
+  portainer_data:
+  npm_data:
+  npm_letsencrypt:
+  gitea_data:
+  searxng_data:
+  filebrowser_data:
+  prometheus_data:
+  grafana_data:
