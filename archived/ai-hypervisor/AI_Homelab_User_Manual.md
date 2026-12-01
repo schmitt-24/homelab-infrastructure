@@ -409,21 +409,7 @@ Approvals go through the broker: the agent only asks (`aihv-approve`), it never 
 
 ---
 
-## 11. Improvements (not done)
-
-* **13.6 Voice fast lane** (small always-loaded model for simple questions).
-* **Task 10.3** Alertmanager → ntfy so Prometheus alerts reach the phone.
-* **Backups** (section 9) and a restore test.
-* **Remote Paperclip access** over Tailscale or an SSH tunnel.
-* **Reviewer agent** (read-only profile; create it with `aihv-new-agent`) and **Susanoo** (network, after the GLM test).
-* **Separate Linux user for Paperclip.** The agents run as the same user as the Paperclip service and can read and write its data directory; a separate user or stricter permissions closes that gap.
-* **Custom wake word** "Hey Amaterasu"; log rotation for the append-only logs.
-* Put the tokens in **Vaultwarden** (host only), if it is running; it is in your diagram but not in the last `docker ps`.
-* Strengthen the coding sandbox with a **VM** (your KVM Fedora VM) for risky code, later.
-
----
-
-## 12. Where things live
+## 11. Where things live
 
 | What | Path |
 | --- | --- |
